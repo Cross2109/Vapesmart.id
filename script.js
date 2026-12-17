@@ -48,6 +48,15 @@ menuButton.addEventListener("click", () => {
   mobileNav.classList.toggle("open");
 });
 
+const header = document.querySelector(".header");
+
+function updateHeaderScrollState() {
+  header.classList.toggle("is-scrolled", window.scrollY > 8);
+}
+
+window.addEventListener("scroll", updateHeaderScrollState, { passive: true });
+updateHeaderScrollState();
+
 const themeToggle = document.getElementById("themeToggle");
 const savedTheme = localStorage.getItem("vapesmart-theme");
 

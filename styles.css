@@ -182,8 +182,10 @@ body.dark-mode .age-card{background:#1e241f}
 
 html{scroll-padding-top:78px}
 body:not(.age-locked){padding-top:78px}
-.header{position:fixed;top:0;left:0;right:0;z-index:100;border-bottom:1px solid var(--line);background:#fbfcf8;box-shadow:0 4px 16px rgba(16,20,16,.08);transition:background-color .25s ease,border-color .25s ease,box-shadow .25s ease}
-body.dark-mode .header{background:#151a16;box-shadow:0 4px 18px rgba(0,0,0,.36)}
+.header{position:fixed;top:0;left:0;right:0;z-index:100;width:100%;max-width:none;margin:0;background:#fbfcf8;transition:background-color .25s ease,backdrop-filter .25s ease}
+.header.is-scrolled{background:rgba(251,252,248,.78);backdrop-filter:saturate(140%) blur(12px);-webkit-backdrop-filter:saturate(140%) blur(12px)}
+body.dark-mode .header{background:#151a16}
+body.dark-mode .header.is-scrolled{background:rgba(21,26,22,.78)}
 .eyebrow{color:#566052}
 body.dark-mode .eyebrow{color:#c4cda9}
 .primary,.plus,.product-card>em{color:#101410}
@@ -193,3 +195,4 @@ body.dark-mode .product-card>em.dark{background:#30382e;color:#f2f5ed}
 .button.dark{background:#101410;color:#fff}
 body.dark-mode .button.dark{background:#c9ff43;color:#101410}
 .hero h1 em,.rating b,.rating .map-link{color:var(--accent-text)}
+
