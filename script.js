@@ -566,7 +566,7 @@ function setDarkMode(enabled) {
   themeToggle.title = enabled ? "Aktifkan light mode" : "Aktifkan dark mode";
 }
 
-setDarkMode(savedTheme === "dark");
+setDarkMode(savedTheme !== "light");
 themeToggle.addEventListener("click", () => {
   const enabled = !document.body.classList.contains("dark-mode");
   setDarkMode(enabled);

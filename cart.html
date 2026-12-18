@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body class="age-locked">
+<body class="age-locked dark-mode">
   <dialog class="age-gate" id="ageGate" open aria-labelledby="ageTitle" aria-describedby="ageDescription">
     <div class="age-card">
       <img src="assets/vapesmart-logo-light.png" data-light-src="assets/vapesmart-logo-light.png" data-dark-src="assets/vapesmart-logo-dark.png" alt="Vape Smart" class="age-logo">
@@ -38,7 +38,7 @@
       <a class="cart-link active" id="cartLink" href="cart.html" aria-label="Keranjang, 0 item" title="Keranjang">
         <span aria-hidden="true">&#128722;</span><span class="cart-count" id="cartCount">0</span>
       </a>
-      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Aktifkan dark mode" title="Aktifkan dark mode">&#9790;</button>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Aktifkan light mode" title="Aktifkan light mode">&#9728;</button>
       <button class="menu" id="menuButton" type="button" aria-label="Menu" aria-controls="mobileNav" aria-expanded="false">&#9776;</button>
     </div>
   </header>
@@ -92,6 +92,9 @@
         <img src="assets/vapesmart-logo-light.png" data-light-src="assets/vapesmart-logo-light.png" data-dark-src="assets/vapesmart-logo-dark.png" alt="Vape Smart">
       </a>
       <div class="footer-copy"><p>Pesanan dikirim ke WhatsApp untuk dikonfirmasi oleh admin. Pembayaran belum diproses otomatis oleh website.</p></div>
+      <div class="age-badge" role="img" aria-label="Hanya untuk usia 21 tahun ke atas">
+        <span>21+</span>
+      </div>
     </div>
   </footer>
   <script src="script.js"></script>
