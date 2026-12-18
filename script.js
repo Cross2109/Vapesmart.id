@@ -53,11 +53,13 @@ function initScrollReveals() {
 
   document.body.classList.add("motion-ready");
   const revealObserver = new IntersectionObserver(
-    (entries, observer) => {
+    (entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
+          entry.target.classList.remove("motion-paused");
+        } else {
+          entry.target.classList.add("motion-paused");
         }
       });
     },
@@ -65,6 +67,7 @@ function initScrollReveals() {
   );
 
   document.querySelectorAll("[data-reveal]").forEach((element) => {
+    element.classList.add("motion-paused");
     revealObserver.observe(element);
   });
 }
