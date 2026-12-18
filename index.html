@@ -34,7 +34,7 @@
     </nav>
     <div class="header-actions">
       <button class="theme-toggle" id="themeToggle" type="button" aria-label="Aktifkan dark mode" title="Aktifkan dark mode">&#9790;</button>
-      <button class="menu" id="menuButton" aria-label="Menu">&#9776;</button>
+      <button class="menu" id="menuButton" type="button" aria-label="Menu" aria-controls="mobileNav" aria-expanded="false">&#9776;</button>
     </div>
   </header>
 
@@ -60,71 +60,79 @@
           <div><b>&#9733;&#9733;&#9733;&#9733;&#9733;</b><small><strong>4.9/5</strong> dari 1.200+ pelanggan</small><span class="map-link">Lihat ulasan di Google Maps &#8599;</span></div>
         </a>
       </div>
-
     </section>
 
-    <section class="promo-slider" aria-label="Promo yang sedang berlangsung">
-      <article class="promo-slide promo-slide-starter is-active" aria-hidden="false">
-        <div class="promo-slide-copy">
-          <p class="eyebrow">Promo minggu ini</p>
-          <h2>Starter Kit,<br><em>Lebih Hemat.</em></h2>
-          <p>Diskon hingga 25% untuk pilihan starter kit. Temukan perangkat yang cocok untuk memulai.</p>
-          <a class="button primary" href="#products">Lihat Produk <span>&#8599;</span></a>
-        </div>
-        <div class="promo-slide-art starter-art" aria-hidden="true">
-          <div class="promo-art-glow"></div>
-          <div class="pod-device"></div>
-          <div class="promo-stamp"><strong>25%</strong><small>OFF</small></div>
-        </div>
+    <section class="promo-slider" aria-label="Promo yang sedang berlangsung" data-reveal>
+      <article class="promo-slide promo-slide-image-only is-active" aria-hidden="false">
+        <img class="promo-slide-image" src="assets/promo-member.jpg" alt="Promo member: potongan Rp10.000 berlaku kelipatan, minimal belanja Rp110.000, khusus member.">
       </article>
-      <article class="promo-slide promo-slide-liquid" aria-hidden="true">
-        <div class="promo-slide-copy">
-          <p class="eyebrow">Promo minggu ini</p>
-          <h2>Liquid Favorit,<br><em>Harga Spesial.</em></h2>
-          <p>Nikmati promo untuk pilihan liquid favorit. Cek produk yang tersedia dan pilih rasa andalanmu.</p>
-          <a class="button primary" href="#products">Lihat Produk <span>&#8599;</span></a>
-        </div>
-        <div class="promo-slide-art liquid-art" aria-hidden="true">
-          <div class="promo-art-glow"></div>
-          <div class="liquid-bottle"><b>VS</b><small>HYPE</small></div>
-          <div class="promo-stamp"><strong>SALE</strong><small>WEEK</small></div>
-        </div>
+      <article class="promo-slide promo-slide-image-only" aria-hidden="true">
+        <img class="promo-slide-image" src="assets/promo-free-delivery.jpg" alt="Promo member: gratis delivery dan potongan Rp10.000 tetap berlaku, minimal belanja Rp140.000.">
       </article>
       <div class="promo-slider-controls">
         <button class="promo-slide-prev" type="button" aria-label="Promo sebelumnya">&#8592;</button>
         <div class="promo-slide-dots" aria-label="Pilih promo">
-          <button class="is-active" type="button" aria-label="Promo starter kit" aria-current="true"></button>
-          <button type="button" aria-label="Promo liquid" aria-current="false"></button>
+          <button class="is-active" type="button" aria-label="Promo potongan member" aria-current="true"></button>
+          <button type="button" aria-label="Promo gratis delivery" aria-current="false"></button>
         </div>
         <button class="promo-slide-next" type="button" aria-label="Promo berikutnya">&#8594;</button>
       </div>
     </section>
 
     <section class="products" id="products">
-      <div class="section-heading">
+      <div class="section-heading" data-reveal>
         <div><p class="eyebrow">Pilihan terbaik</p><h2>Produk Unggulan</h2></div>
         <a class="text-link" href="#">Lihat Semua <span>&#8594;</span></a>
       </div>
       <div class="product-grid">
-        <article class="product-card">
-          <em>Best Seller</em><button class="heart" aria-label="Simpan produk">&#9825;</button>
-          <div class="product-image lime"><div class="pod-device"></div></div>
-          <div class="product-info"><small>VAPORESSO</small><h3>XROS 4 Pod Kit</h3><div><strong>Rp489.000</strong><button class="plus" aria-label="Tambah ke keranjang">+</button></div></div>
-        </article>
-        <article class="product-card">
-          <em class="dark">New</em><button class="heart" aria-label="Simpan produk">&#9825;</button>
-          <div class="product-image purple"><div class="box-device"></div></div>
-          <div class="product-info"><small>GEEKVAPE</small><h3>Aegis Legend 3</h3><div><strong>Rp899.000</strong><button class="plus" aria-label="Tambah ke keranjang">+</button></div></div>
-        </article>
-        <article class="product-card">
+        <article class="product-card" data-reveal>
+          <em>Best Seller</em>
           <button class="heart" aria-label="Simpan produk">&#9825;</button>
-          <div class="product-image orange"><div class="liquid-bottle"><b>VS</b><small>HYPE</small></div></div>
-          <div class="product-info"><small>VAPESMART LAB</small><h3>Hype Liquid 60ml</h3><div><strong>Rp149.000</strong><button class="plus" aria-label="Tambah ke keranjang">+</button></div></div>
+          <div class="product-image lime">
+            <div class="pod-device"></div>
+          </div>
+          <div class="product-info">
+            <small>VAPORESSO</small>
+            <h3>XROS 4 Pod Kit</h3>
+            <div>
+              <strong>Rp489.000</strong>
+              <button class="plus" aria-label="Tambah ke keranjang">+</button>
+            </div>
+          </div>
+        </article>
+        <article class="product-card" data-reveal>
+          <em class="dark">New</em>
+          <button class="heart" aria-label="Simpan produk">&#9825;</button>
+          <div class="product-image purple">
+            <div class="box-device"></div>
+          </div>
+          <div class="product-info">
+            <small>GEEKVAPE</small>
+            <h3>Aegis Legend 3</h3>
+            <div>
+              <strong>Rp899.000</strong>
+              <button class="plus" aria-label="Tambah ke keranjang">+</button>
+            </div>
+          </div>
+        </article>
+        <article class="product-card" data-reveal>
+          <button class="heart" aria-label="Simpan produk">&#9825;</button>
+          <div class="product-image orange">
+            <div class="liquid-bottle"><b>VS</b><small>HYPE</small></div>
+          </div>
+          <div class="product-info">
+            <small>VAPESMART LAB</small>
+            <h3>Hype Liquid 60ml</h3>
+            <div>
+              <strong>Rp149.000</strong>
+              <button class="plus" aria-label="Tambah ke keranjang">+</button>
+            </div>
+          </div>
         </article>
       </div>
     </section>
 
-    <section class="promo" id="promo">
+    <section class="promo" id="promo" data-reveal>
       <div>
         <p class="eyebrow">Promo minggu ini</p>
         <h2>Starter Kit,<br><em>Lebih Hemat.</em></h2>
@@ -136,7 +144,7 @@
   </main>
 
   <footer class="home-footer" id="about">
-    <div class="footer-content">
+    <div class="footer-content" data-reveal>
       <a class="brand" href="#home" aria-label="Vapesmart beranda">
         <img src="assets/vapesmart-logo-light.png" data-light-src="assets/vapesmart-logo-light.png" data-dark-src="assets/vapesmart-logo-dark.png" alt="Vape Smart">
       </a>
