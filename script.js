@@ -44,10 +44,7 @@ if (ageGate && ageYes && ageNo) {
 }
 
 function initScrollReveals() {
-  if (
-    !("IntersectionObserver" in window) ||
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
+  if (!("IntersectionObserver" in window)) {
     return;
   }
 
