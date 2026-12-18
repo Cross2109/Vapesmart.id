@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | Vapesmart.id</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="age-locked">
+  <dialog class="age-gate" id="ageGate" open aria-labelledby="ageTitle" aria-describedby="ageDescription">
+    <div class="age-card">
+      <img src="assets/vapesmart-logo-light.png" data-light-src="assets/vapesmart-logo-light.png" data-dark-src="assets/vapesmart-logo-dark.png" alt="Vape Smart" class="age-logo">
+      <p class="eyebrow">Verifikasi usia</p>
+      <h2 id="ageTitle">Apakah kamu sudah berusia 21 tahun?</h2>
+      <p id="ageDescription">Produk di situs ini hanya ditujukan untuk perokok dewasa berusia 21 tahun ke atas.</p>
+      <div class="age-actions">
+        <button class="age-yes" id="ageYes" type="button">Ya, saya berusia 21 tahun atau lebih</button>
+        <button class="age-no" id="ageNo" type="button">Tidak, keluar dari situs</button>
+      </div>
+    </div>
+  </dialog>
+
+  <header class="header">
+    <a class="brand" href="index.html#home" aria-label="Vapesmart beranda">
+      <img src="assets/vapesmart-logo-light.png" data-light-src="assets/vapesmart-logo-light.png" data-dark-src="assets/vapesmart-logo-dark.png" alt="Vape Smart">
+    </a>
+    <nav class="desktop-nav" aria-label="Navigasi utama">
+      <a href="index.html#home">Beranda</a>
+      <a href="shop.html">Belanja</a>
+      <a href="index.html#products">Produk</a>
+      <a href="index.html#promo">Promo</a>
+      <a href="store.html">Our Store</a>
+      <a href="terms.html">Syarat &amp; Ketentuan</a>
+    </nav>
+    <div class="header-actions">
+      <a class="cart-link active" id="cartLink" href="cart.html" aria-label="Keranjang, 0 item" title="Keranjang">
+        <span aria-hidden="true">&#128722;</span><span class="cart-count" id="cartCount">0</span>
+      </a>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="Aktifkan dark mode" title="Aktifkan dark mode">&#9790;</button>
+      <button class="menu" id="menuButton" type="button" aria-label="Menu" aria-controls="mobileNav" aria-expanded="false">&#9776;</button>
+    </div>
+  </header>
+
+  <nav class="mobile-nav" id="mobileNav">
+    <a href="index.html#home">Beranda</a>
+    <a href="shop.html">Belanja</a>
+    <a href="index.html#products">Produk</a>
+    <a href="index.html#promo">Promo</a>
+    <a href="store.html">Our Store</a>
+    <a href="terms.html">Syarat &amp; Ketentuan</a>
+    <a href="cart.html">Keranjang</a>
+  </nav>
+
+  <main class="checkout-page">
+    <header class="flow-heading" data-reveal>
+      <p class="eyebrow">Satu langkah lagi</p>
+      <h1>Checkout</h1>
+      <p>Isi detail pesanan. Pesanannya akan dikirim ke WhatsApp admin untuk konfirmasi.</p>
+    </header>
+
+    <section class="empty-state" id="checkoutEmpty" hidden>
+      <span aria-hidden="true">&#128722;</span>
+      <h2>Belum ada produk untuk checkout</h2>
+      <p>Keranjang kamu kosong. Pilih produk sebelum melanjutkan.</p>
+      <a class="button primary" href="shop.html">Pilih Produk <span>&#8594;</span></a>
+    </section>
+
+    <div class="checkout-layout" id="checkoutLayout" hidden>
+      <form class="checkout-form" id="checkoutForm">
+        <h2>Informasi Pemesan</h2>
+        <label class="form-field">
+          <span>Nama lengkap</span>
+          <input name="name" type="text" autocomplete="name" maxlength="80" required>
+        </label>
+        <label class="form-field">
+          <span>Nomor WhatsApp</span>
+          <input name="phone" type="tel" autocomplete="tel" inputmode="tel" minlength="8" maxlength="20" placeholder="Contoh: 081234567890" required>
+        </label>
+        <label class="form-field">
+          <span>Metode penerimaan</span>
+          <select name="fulfillment" id="fulfillmentMethod" required>
+            <option value="pickup">Ambil di toko</option>
+            <option value="delivery">Delivery</option>
+          </select>
+        </label>
+        <label class="form-field delivery-address-field" id="deliveryAddressField" hidden>
+          <span>Alamat pengantaran</span>
+          <textarea name="address" id="deliveryAddress" rows="3" maxlength="300" placeholder="Alamat lengkap dan patokan"></textarea>
+        </label>
+        <label class="form-field">
+          <span>Catatan (opsional)</span>
+          <textarea name="notes" rows="3" maxlength="300" placeholder="Catatan tambahan untuk admin"></textarea>
+        </label>
+        <p class="checkout-disclaimer">Admin akan mengonfirmasi ketersediaan produk, jangkauan/ongkir delivery, dan metode pembayaran melalui WhatsApp. Website ini tidak memproses pembayaran otomatis.</p>
+        <button class="button primary checkout-button" type="submit">Kirim Pesanan ke WhatsApp <span>&#8599;</span></button>
+      </form>
+
+      <aside class="checkout-summary">
+        <h2>Ringkasan Pesanan</h2>
+        <div class="checkout-items" id="checkoutItems"></div>
+        <div class="summary-row"><span>Subtotal produk</span><strong id="checkoutSubtotal">Rp0</strong></div>
+        <div class="summary-row"><span>Ongkos kirim</span><strong id="checkoutShipping">Konfirmasi admin</strong></div>
+        <div class="summary-total"><span>Total sementara</span><strong id="checkoutTotal">Rp0</strong></div>
+        <a class="continue-shopping" href="cart.html">&#8592; Kembali ke keranjang</a>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="home-footer">
+    <div class="footer-content">
+      <a class="brand" href="index.html#home" aria-label="Vapesmart beranda">
+        <img src="assets/vapesmart-logo-light.png" data-light-src="assets/vapesmart-logo-light.png" data-dark-src="assets/vapesmart-logo-dark.png" alt="Vape Smart">
+      </a>
+      <div class="footer-copy"><p>Setelah WhatsApp terbuka, periksa ringkasan pesanan lalu tekan Kirim untuk menghubungi admin.</p></div>
+    </div>
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
