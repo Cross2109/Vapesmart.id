@@ -85,10 +85,16 @@
             <option value="delivery">Delivery</option>
           </select>
         </label>
-        <label class="form-field delivery-address-field" id="deliveryAddressField" hidden>
-          <span>Alamat pengantaran</span>
-          <textarea name="address" id="deliveryAddress" rows="3" maxlength="300" placeholder="Alamat lengkap dan patokan"></textarea>
-        </label>
+        <div class="delivery-address-field" id="deliveryAddressField" hidden>
+          <label class="form-field" for="deliveryAddress">
+            <span>Alamat pengantaran (isi manual atau gunakan lokasi GPS)</span>
+            <textarea name="address" id="deliveryAddress" rows="3" maxlength="300" placeholder="Alamat lengkap dan patokan"></textarea>
+          </label>
+          <button class="location-button" id="useCurrentLocation" type="button">Ambil lokasi GPS</button>
+          <p class="location-help">Lokasi hanya diambil setelah kamu menekan tombol dan mengizinkan browser. Kamu juga bisa mengisi alamat secara manual.</p>
+          <p class="location-status" id="locationStatus" role="status" aria-live="polite"></p>
+          <button class="location-clear" id="clearLocation" type="button" hidden>Hapus lokasi GPS dari pesanan</button>
+        </div>
         <label class="form-field">
           <span>Catatan (opsional)</span>
           <textarea name="notes" rows="3" maxlength="300" placeholder="Catatan tambahan untuk admin"></textarea>

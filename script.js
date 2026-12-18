@@ -363,6 +363,29 @@ document.querySelectorAll("[data-clear-cart]").forEach((button) => {
 const fulfillmentMethod = document.getElementById("fulfillmentMethod");
 const deliveryAddress = document.getElementById("deliveryAddress");
 const deliveryAddressField = document.getElementById("deliveryAddressField");
+const locationButton = document.getElementById("useCurrentLocation");
+const locationStatus = document.getElementById("locationStatus");
+const clearLocationButton = document.getElementById("clearLocation");
+let selectedLocationUrl = "";
+
+function updateLocationStatus(message, mapUrl) {
+  if (!locationStatus) {
+    return;
+  }
+
+  if (clearLocationButton) {
+    clearLocationButton.hidden = !mapUrl;
+  }
+  locationStatus.replaceChildren(document.createTextNode(message));
+  if (mapUrl) {
+    const mapLink = document.createElement("a");
+    mapLink.href = mapUrl;
+    mapLink.target = "_blank";
+    mapLink.rel = "noopener noreferrer";
+    mapLink.textContent = "Lihat lokasi di Google Maps";
+    locationStatus.append(" ", mapLink);
+  }
+}
 
 function updateDeliveryFields() {
   if (!fulfillmentMethod || !deliveryAddress || !deliveryAddressField) {
@@ -370,12 +393,82 @@ function updateDeliveryFields() {
   }
   const isDelivery = fulfillmentMethod.value === "delivery";
   deliveryAddressField.hidden = !isDelivery;
-  deliveryAddress.required = isDelivery;
+  if (!isDelivery) {
+    selectedLocationUrl = "";
+    updateLocationStatus("", "");
+  }
+  deliveryAddress.required = isDelivery && !selectedLocationUrl;
 }
 
 if (fulfillmentMethod) {
   fulfillmentMethod.addEventListener("change", updateDeliveryFields);
   updateDeliveryFields();
+}
+
+if (locationButton && locationStatus) {
+  locationButton.addEventListener("click", () => {
+    selectedLocationUrl = "";
+    updateDeliveryFields();
+    locationButton.disabled = true;
+    locationButton.textContent = "Mengambil lokasi...";
+    updateLocationStatus("Meminta izin lokasi dari browser...");
+
+    const finishLocationRequest = (message, mapUrl) => {
+      locationButton.disabled = false;
+      locationButton.textContent = "Ambil lokasi GPS";
+      updateLocationStatus(message, mapUrl);
+      updateDeliveryFields();
+    };
+
+    if (!window.isSecureContext) {
+      finishLocationRequest("GPS memerlukan koneksi HTTPS atau localhost. Isi alamat secara manual.");
+      return;
+    }
+    if (!navigator.geolocation) {
+      finishLocationRequest("Browser ini tidak mendukung GPS. Isi alamat secara manual.");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const { latitude, longitude, accuracy } = position.coords;
+        if (
+          !Number.isFinite(latitude) ||
+          !Number.isFinite(longitude) ||
+          latitude < -90 ||
+          latitude > 90 ||
+          longitude < -180 ||
+          longitude > 180
+        ) {
+          finishLocationRequest("Koordinat lokasi tidak valid. Coba lagi atau isi alamat secara manual.");
+          return;
+        }
+
+        selectedLocationUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
+        const accuracyText = Number.isFinite(accuracy)
+          ? `Lokasi berhasil diambil (akurasi sekitar ${Math.round(accuracy)} meter). `
+          : "Lokasi berhasil diambil. ";
+        finishLocationRequest(accuracyText, selectedLocationUrl);
+      },
+      (error) => {
+        const errorMessages = {
+          1: "Izin lokasi ditolak. Izinkan akses lokasi di browser atau isi alamat secara manual.",
+          2: "Lokasi tidak tersedia. Periksa GPS atau isi alamat secara manual.",
+          3: "Permintaan lokasi terlalu lama. Coba lagi atau isi alamat secara manual.",
+        };
+        finishLocationRequest(errorMessages[error.code] || "Lokasi gagal diambil. Isi alamat secara manual atau coba lagi.");
+      },
+      { enableHighAccuracy: true, maximumAge: 60000, timeout: 15000 },
+    );
+  });
+}
+
+if (clearLocationButton) {
+  clearLocationButton.addEventListener("click", () => {
+    selectedLocationUrl = "";
+    updateLocationStatus("Tautan lokasi dihapus. Isi alamat secara manual atau ambil lokasi kembali.");
+    updateDeliveryFields();
+  });
 }
 
 const checkoutForm = document.getElementById("checkoutForm");
@@ -410,7 +503,9 @@ if (checkoutForm) {
       "",
       `Subtotal: ${formatPrice(getCartSubtotal())}`,
       `Metode penerimaan: ${fulfillment}`,
-      ...(fulfillment === "Delivery" ? [`Alamat: ${address}`, "Ongkos kirim: mohon konfirmasi admin"] : []),
+      ...(fulfillment === "Delivery" && address ? [`Alamat: ${address}`] : []),
+      ...(fulfillment === "Delivery" && selectedLocationUrl ? [`Lokasi Google Maps: ${selectedLocationUrl}`] : []),
+      ...(fulfillment === "Delivery" ? ["Ongkos kirim: mohon konfirmasi admin"] : []),
       "",
       `Nama: ${customerName}`,
       `WhatsApp pelanggan: ${customerPhone}`,

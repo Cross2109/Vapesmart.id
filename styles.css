@@ -2674,6 +2674,52 @@ body.dark-mode .cart-count {
   border-color:#86ad20;
   outline:3px solid rgba(201,255,67,.25)
 }
+.delivery-address-field {
+  display:grid;
+  gap:10px
+}
+.location-button {
+  width:max-content;
+  max-width:100%;
+  min-height:44px;
+  padding:10px 16px;
+  border:1px solid #86ad20;
+  border-radius:10px;
+  background:var(--lime);
+  color:#101410;
+  font:700 13px "DM Sans",sans-serif;
+  cursor:pointer;
+  transition:transform .18s ease,opacity .18s ease
+}
+.location-button:hover:not(:disabled) {
+  transform:translateY(-1px)
+}
+.location-button:disabled {
+  cursor:wait;
+  opacity:.7
+}
+.location-clear {
+  width:max-content;
+  max-width:100%;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  font:600 12px "DM Sans",sans-serif;
+  text-align:left;
+  text-decoration:underline;
+  cursor:pointer
+}
+.location-help,.location-status {
+  margin:0;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.55
+}
+.location-status a {
+  color:#547800;
+  font-weight:700
+}
 .checkout-disclaimer {
   margin:0
 }
@@ -2712,6 +2758,9 @@ body.dark-mode .cart-panel,body.dark-mode .cart-summary,body.dark-mode .checkout
 body.dark-mode .quantity-button,body.dark-mode .form-field input,body.dark-mode .form-field select,body.dark-mode .form-field textarea {
   background:#151a16;
   color:var(--ink)
+}
+body.dark-mode .location-status a {
+  color:var(--lime)
 }
 @media(max-width:900px) {
   .cart-layout,.checkout-layout {
