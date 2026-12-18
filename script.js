@@ -35,6 +35,7 @@ if (ageGate && ageYes && ageNo) {
     sessionStorage.setItem("vapesmart-age-confirmed", "true");
     document.body.classList.remove("age-locked");
     ageGate.close();
+    initScrollReveals();
   });
 
   ageNo.addEventListener("click", () => {
@@ -42,11 +43,52 @@ if (ageGate && ageYes && ageNo) {
   });
 }
 
+function initScrollReveals() {
+  if (
+    !("IntersectionObserver" in window) ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  ) {
+    return;
+  }
+
+  document.body.classList.add("motion-ready");
+  const revealObserver = new IntersectionObserver(
+    (entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -24px 0px" },
+  );
+
+  document.querySelectorAll("[data-reveal]").forEach((element) => {
+    revealObserver.observe(element);
+  });
+}
+
+if (!document.body.classList.contains("age-locked")) {
+  initScrollReveals();
+}
+
 const menuButton = document.getElementById("menuButton");
 const mobileNav = document.getElementById("mobileNav");
-menuButton.addEventListener("click", () => {
-  mobileNav.classList.toggle("open");
-});
+
+if (menuButton && mobileNav) {
+  menuButton.addEventListener("click", () => {
+    const isOpen = mobileNav.classList.toggle("open");
+    menuButton.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  mobileNav.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      mobileNav.classList.remove("open");
+      menuButton.setAttribute("aria-expanded", "false");
+    });
+  });
+}
 
 const header = document.querySelector(".header");
 
@@ -75,10 +117,6 @@ themeToggle.addEventListener("click", () => {
   const enabled = !document.body.classList.contains("dark-mode");
   setDarkMode(enabled);
   localStorage.setItem("vapesmart-theme", enabled ? "dark" : "light");
-});
-
-document.querySelectorAll(".mobile-nav a").forEach((link) => {
-  link.addEventListener("click", () => mobileNav.classList.remove("open"));
 });
 
 document.querySelectorAll(".heart").forEach((button) => {
