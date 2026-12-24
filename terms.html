@@ -8,7 +8,19 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body class="dark-mode">
+<body class="age-locked dark-mode">
+  <dialog class="age-gate" id="ageGate" open aria-labelledby="ageTitle" aria-describedby="ageDescription">
+    <div class="age-card">
+      <img src="assets/vapesmart-logo-light.png" data-light-src="assets/vapesmart-logo-light.png" data-dark-src="assets/vapesmart-logo-dark.png" alt="Vape Smart" class="age-logo">
+      <p class="eyebrow">Verifikasi usia</p>
+      <h2 id="ageTitle">Apakah kamu sudah berusia 21 tahun?</h2>
+      <p id="ageDescription">Produk di situs ini hanya ditujukan untuk perokok dewasa berusia 21 tahun ke atas.</p>
+      <div class="age-actions">
+        <button class="age-yes" id="ageYes" type="button">Ya, saya berusia 21 tahun atau lebih</button>
+        <button class="age-no" id="ageNo" type="button">Tidak, keluar dari situs</button>
+      </div>
+    </div>
+  </dialog>
   <header class="header">
     <a class="brand" href="index.html#home" aria-label="Vapesmart beranda">
       <img src="assets/vapesmart-logo-light.png" data-light-src="assets/vapesmart-logo-light.png" data-dark-src="assets/vapesmart-logo-dark.png" alt="Vape Smart">
@@ -30,7 +42,7 @@
     </div>
   </header>
 
-  <nav class="mobile-nav" id="mobileNav">
+  <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi mobile">
     <a href="index.html#home">Beranda</a>
     <a href="shop.html">Belanja</a>
     <a href="index.html#products">Produk</a>
@@ -95,6 +107,7 @@
       </div>
     </div>
   </footer>
+  <script src="catalog-data.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

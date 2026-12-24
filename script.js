@@ -3,15 +3,6 @@ const ageYes = document.getElementById("ageYes");
 const ageNo = document.getElementById("ageNo");
 
 if (ageGate && ageYes && ageNo) {
-  const navigationEntry = performance && performance.getEntriesByType
-    ? performance.getEntriesByType("navigation")[0]
-    : null;
-  const isReload = navigationEntry && navigationEntry.type === "reload";
-
-  if (isReload) {
-    sessionStorage.removeItem("vapesmart-age-confirmed");
-  }
-
   const ageConfirmed = sessionStorage.getItem("vapesmart-age-confirmed") === "true";
 
   if (!ageConfirmed) {
@@ -80,6 +71,28 @@ const PRODUCT_CATALOG = new Map([
   ["aegis-legend-3", { id: "aegis-legend-3", brand: "GEEKVAPE", name: "Aegis Legend 3", price: 899000, visual: "purple", initials: "A3" }],
   ["hype-liquid-60", { id: "hype-liquid-60", brand: "VAPESMART LAB", name: "Hype Liquid 60ml", price: 149000, visual: "orange", initials: "VS" }],
 ]);
+const LIQUID_CATALOG = Array.isArray(window.VAPESMART_LIQUID_CATALOG)
+  ? window.VAPESMART_LIQUID_CATALOG
+  : [];
+const liquidProductGroups = new Map();
+
+LIQUID_CATALOG.forEach((product) => {
+  PRODUCT_CATALOG.set(product.id, { ...product, visual: "orange", initials: product.brand.slice(0, 2).toUpperCase() });
+  const groupKey = `${product.brand}\u001f${product.name}`;
+  if (!liquidProductGroups.has(groupKey)) {
+    liquidProductGroups.set(groupKey, {
+      brand: product.brand,
+      name: product.name,
+      category: product.category,
+      brewer: product.brewer,
+      variants: [],
+    });
+  }
+  liquidProductGroups.get(groupKey).variants.push(product);
+});
+const liquidProductList = Array.from(liquidProductGroups.values()).sort((left, right) =>
+  `${left.brand} ${left.name}`.localeCompare(`${right.brand} ${right.name}`, "id"),
+);
 
 function readCart() {
   const rawCart = localStorage.getItem(CART_STORAGE_KEY);
@@ -159,6 +172,10 @@ function updateCartBadge() {
   }
 }
 
+function getProductDisplayName(product) {
+  return product.package ? `${product.brand} — ${product.name}` : product.name;
+}
+
 function announceCart(message) {
   document.querySelectorAll(".cart-status").forEach((status) => {
     status.textContent = message;
@@ -173,10 +190,17 @@ function createCartLine(item, checkoutMode) {
   const details = document.createElement("div");
   details.className = checkoutMode ? "checkout-item-details" : "cart-item-details";
   const name = document.createElement("strong");
-  name.textContent = product.name;
+  name.textContent = getProductDisplayName(product);
+  if (product.package || product.nicotine) {
+    const variant = document.createElement("span");
+    variant.textContent = [product.type, product.package, product.nicotine].filter(Boolean).join(" · ");
+    details.append(name, variant);
+  } else {
+    details.append(name);
+  }
   const quantity = document.createElement("span");
   quantity.textContent = `${item.quantity} × ${formatPrice(product.price)}`;
-  details.append(name, quantity);
+  details.append(quantity);
 
   const total = document.createElement("strong");
   total.className = "cart-line-total";
@@ -323,6 +347,171 @@ document.querySelectorAll("[data-add-to-cart]").forEach((button) => {
   });
 });
 
+const catalogGrid = document.getElementById("catalogGrid");
+const catalogSearch = document.getElementById("catalogSearch");
+const catalogType = document.getElementById("catalogType");
+const catalogCount = document.getElementById("catalogCount");
+const catalogPagination = document.getElementById("catalogPagination");
+
+if (catalogGrid && catalogSearch && catalogType && catalogCount && catalogPagination) {
+  const productsPerPage = 24;
+  let catalogPage = 1;
+
+  function getFilteredLiquidProducts() {
+    const searchTerm = catalogSearch.value.trim().toLocaleLowerCase("id");
+    const selectedType = catalogType.value;
+    return liquidProductList.filter((group) => {
+      const variants = group.variants.filter((variant) => selectedType === "all" || variant.type === selectedType);
+      group.visibleVariants = variants;
+      const searchableText = [group.brand, group.name, group.category, group.brewer, ...variants.map((variant) => variant.profile)]
+        .join(" ")
+        .toLocaleLowerCase("id");
+      return variants.length > 0 && (!searchTerm || searchableText.includes(searchTerm));
+    });
+  }
+
+  function createLiquidCard(group) {
+    const card = document.createElement("article");
+    card.className = "product-card catalog-product-card";
+
+    const category = document.createElement("em");
+    category.textContent = group.category.replace(/^Liquid\s*-\s*/i, "");
+
+    const image = document.createElement("div");
+    image.className = "product-image liquid-catalog-image";
+    image.setAttribute("role", "img");
+    image.setAttribute("aria-label", `Slot foto produk ${group.name}`);
+    const imagePlaceholder = document.createElement("span");
+    imagePlaceholder.className = "liquid-image-placeholder";
+    imagePlaceholder.textContent = "Foto produk";
+    image.append(imagePlaceholder);
+
+    const info = document.createElement("div");
+    info.className = "product-info catalog-product-info";
+    const brand = document.createElement("small");
+    brand.textContent = group.brand;
+    const name = document.createElement("h3");
+    name.textContent = group.name;
+
+    const variantLabel = document.createElement("label");
+    variantLabel.className = "catalog-variant-label";
+    const variantLabelText = document.createElement("span");
+    variantLabelText.textContent = "Tipe, ukuran & nikotin";
+    const select = document.createElement("select");
+    select.className = "catalog-variant-select";
+    select.setAttribute("aria-label", `Pilih varian ${group.name}`);
+    group.visibleVariants.forEach((variant) => {
+      const option = document.createElement("option");
+      option.value = variant.id;
+      option.textContent = `${variant.type} · ${variant.package} · ${variant.nicotine}`;
+      select.append(option);
+    });
+    variantLabel.append(variantLabelText, select);
+
+    const priceRow = document.createElement("div");
+    priceRow.className = "catalog-price-row";
+    const price = document.createElement("strong");
+    price.textContent = formatPrice(group.visibleVariants[0].price);
+    const addButton = document.createElement("button");
+    addButton.className = "plus";
+    addButton.type = "button";
+    addButton.dataset.addToCart = group.visibleVariants[0].id;
+    addButton.setAttribute("aria-label", `Tambah ${group.name} ke keranjang`);
+    addButton.textContent = "+";
+    priceRow.append(price, addButton);
+
+    select.addEventListener("change", () => {
+      const selectedProduct = PRODUCT_CATALOG.get(select.value);
+      price.textContent = formatPrice(selectedProduct.price);
+      addButton.dataset.addToCart = selectedProduct.id;
+    });
+
+    info.append(brand, name, variantLabel, priceRow);
+    card.append(category, image, info);
+    return card;
+  }
+
+  function renderCatalogPagination(pageCount) {
+    catalogPagination.replaceChildren();
+    catalogPagination.hidden = pageCount <= 1;
+    if (pageCount <= 1) {
+      return;
+    }
+
+    const addPageButton = (label, page, current) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "catalog-page-button";
+      button.textContent = label;
+      button.disabled = page === catalogPage || page < 1 || page > pageCount;
+      if (current) {
+        button.setAttribute("aria-current", "page");
+        button.setAttribute("aria-label", `Halaman ${page}, saat ini`);
+      } else if (label === "Sebelumnya" || label === "Berikutnya") {
+        button.setAttribute("aria-label", label);
+      } else {
+        button.setAttribute("aria-label", `Halaman ${page}`);
+      }
+      button.addEventListener("click", () => {
+        catalogPage = page;
+        renderLiquidCatalog();
+      });
+      catalogPagination.append(button);
+    };
+
+    addPageButton("Sebelumnya", catalogPage - 1, false);
+    const firstPage = Math.max(1, catalogPage - 2);
+    const lastPage = Math.min(pageCount, catalogPage + 2);
+    for (let page = firstPage; page <= lastPage; page += 1) {
+      addPageButton(String(page), page, page === catalogPage);
+    }
+    addPageButton("Berikutnya", catalogPage + 1, false);
+  }
+
+  function renderLiquidCatalog() {
+    const filteredProducts = getFilteredLiquidProducts();
+    const pageCount = Math.ceil(filteredProducts.length / productsPerPage);
+    catalogPage = Math.min(Math.max(catalogPage, 1), Math.max(pageCount, 1));
+    const firstIndex = (catalogPage - 1) * productsPerPage;
+    const pageProducts = filteredProducts.slice(firstIndex, firstIndex + productsPerPage);
+    const visibleVariantCount = filteredProducts.reduce((total, group) => total + group.visibleVariants.length, 0);
+
+    catalogCount.textContent = `${filteredProducts.length} keluarga produk · ${visibleVariantCount} varian`;
+    catalogGrid.replaceChildren();
+    pageProducts.forEach((group) => catalogGrid.append(createLiquidCard(group)));
+
+    if (filteredProducts.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "catalog-empty";
+      empty.textContent = "Produk tidak ditemukan. Coba kata kunci atau tipe nikotin lain.";
+      catalogGrid.append(empty);
+    }
+    renderCatalogPagination(pageCount);
+  }
+
+  catalogSearch.addEventListener("input", () => {
+    catalogPage = 1;
+    renderLiquidCatalog();
+  });
+  catalogType.addEventListener("change", () => {
+    catalogPage = 1;
+    renderLiquidCatalog();
+  });
+  catalogGrid.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-add-to-cart]");
+    if (button) {
+      addProductToCart(button.dataset.addToCart, button);
+    }
+  });
+
+  if (LIQUID_CATALOG.length === 0) {
+    catalogCount.textContent = "Data katalog liquid tidak tersedia.";
+    catalogGrid.textContent = "Katalog gagal dimuat. Muat ulang halaman atau hubungi admin.";
+  } else {
+    renderLiquidCatalog();
+  }
+}
+
 const cartItemsElement = document.getElementById("cartItems");
 if (cartItemsElement) {
   cartItemsElement.addEventListener("click", (event) => {
@@ -367,6 +556,7 @@ const locationButton = document.getElementById("useCurrentLocation");
 const locationStatus = document.getElementById("locationStatus");
 const clearLocationButton = document.getElementById("clearLocation");
 let selectedLocationUrl = "";
+let locationRequestId = 0;
 
 function updateLocationStatus(message, mapUrl) {
   if (!locationStatus) {
@@ -394,7 +584,12 @@ function updateDeliveryFields() {
   const isDelivery = fulfillmentMethod.value === "delivery";
   deliveryAddressField.hidden = !isDelivery;
   if (!isDelivery) {
+    locationRequestId += 1;
     selectedLocationUrl = "";
+    if (locationButton) {
+      locationButton.disabled = false;
+      locationButton.textContent = "Ambil lokasi GPS";
+    }
     updateLocationStatus("", "");
   }
   deliveryAddress.required = isDelivery && !selectedLocationUrl;
@@ -407,6 +602,7 @@ if (fulfillmentMethod) {
 
 if (locationButton && locationStatus) {
   locationButton.addEventListener("click", () => {
+    const requestId = ++locationRequestId;
     selectedLocationUrl = "";
     updateDeliveryFields();
     locationButton.disabled = true;
@@ -414,6 +610,9 @@ if (locationButton && locationStatus) {
     updateLocationStatus("Meminta izin lokasi dari browser...");
 
     const finishLocationRequest = (message, mapUrl) => {
+      if (requestId !== locationRequestId) {
+        return;
+      }
       locationButton.disabled = false;
       locationButton.textContent = "Ambil lokasi GPS";
       updateLocationStatus(message, mapUrl);
@@ -465,6 +664,9 @@ if (locationButton && locationStatus) {
 
 if (clearLocationButton) {
   clearLocationButton.addEventListener("click", () => {
+    locationRequestId += 1;
+    locationButton.disabled = false;
+    locationButton.textContent = "Ambil lokasi GPS";
     selectedLocationUrl = "";
     updateLocationStatus("Tautan lokasi dihapus. Isi alamat secara manual atau ambil lokasi kembali.");
     updateDeliveryFields();
@@ -473,12 +675,37 @@ if (clearLocationButton) {
 
 const checkoutForm = document.getElementById("checkoutForm");
 if (checkoutForm) {
+  const phoneInput = checkoutForm.elements.namedItem("phone");
+  const validatePhoneNumber = () => {
+    if (!phoneInput || !phoneInput.value.trim()) {
+      if (phoneInput) {
+        phoneInput.setCustomValidity("");
+      }
+      return;
+    }
+
+    const phoneValue = phoneInput.value.trim();
+    const digitCount = phoneValue.replace(/\D/g, "").length;
+    const hasValidFormat = /^\+?[0-9][0-9\s()-]*$/.test(phoneValue);
+    phoneInput.setCustomValidity(
+      !hasValidFormat
+        ? "Gunakan angka dan pemisah umum seperti spasi, tanda kurung, atau tanda hubung."
+        : digitCount >= 8 && digitCount <= 15
+          ? ""
+          : "Masukkan nomor WhatsApp dengan 8 sampai 15 digit.",
+    );
+  };
+
+  if (phoneInput) {
+    phoneInput.addEventListener("input", validatePhoneNumber);
+  }
   checkoutForm.addEventListener("submit", (event) => {
     event.preventDefault();
     if (cartItems.length === 0) {
       announceCart("Keranjang kosong. Tambahkan produk sebelum checkout.");
       return;
     }
+    validatePhoneNumber();
     if (!checkoutForm.reportValidity()) {
       return;
     }
@@ -492,7 +719,10 @@ if (checkoutForm) {
     const orderNumber = `VS-${Date.now().toString().slice(-8)}`;
     const orderLines = cartItems.map((item, index) => {
       const product = PRODUCT_CATALOG.get(item.id);
-      return `${index + 1}. ${product.name} (${item.quantity} x ${formatPrice(product.price)}) = ${formatPrice(product.price * item.quantity)}`;
+      const variant = product.package
+        ? ` [${[product.type, product.package, product.nicotine].filter(Boolean).join(" · ")}]`
+        : "";
+      return `${index + 1}. ${getProductDisplayName(product)}${variant} (${item.quantity} x ${formatPrice(product.price)}) = ${formatPrice(product.price * item.quantity)}`;
     });
     const message = [
       "*PESANAN VAPESMART*",
@@ -531,6 +761,11 @@ const menuButton = document.getElementById("menuButton");
 const mobileNav = document.getElementById("mobileNav");
 
 if (menuButton && mobileNav) {
+  const closeMobileNav = () => {
+    mobileNav.classList.remove("open");
+    menuButton.setAttribute("aria-expanded", "false");
+  };
+
   menuButton.addEventListener("click", () => {
     const isOpen = mobileNav.classList.toggle("open");
     menuButton.setAttribute("aria-expanded", String(isOpen));
@@ -538,9 +773,15 @@ if (menuButton && mobileNav) {
 
   mobileNav.querySelectorAll("a").forEach((link) => {
     link.addEventListener("click", () => {
-      mobileNav.classList.remove("open");
-      menuButton.setAttribute("aria-expanded", "false");
+      closeMobileNav();
     });
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && mobileNav.classList.contains("open")) {
+      closeMobileNav();
+      menuButton.focus();
+    }
   });
 }
 

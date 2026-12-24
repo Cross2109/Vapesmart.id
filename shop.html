@@ -43,7 +43,7 @@
     </div>
   </header>
 
-  <nav class="mobile-nav" id="mobileNav">
+  <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi mobile">
     <a href="index.html#home">Beranda</a>
     <a href="shop.html">Belanja</a>
     <a href="index.html#products">Produk</a>
@@ -56,43 +56,32 @@
   <main class="shop-page">
     <header class="shop-heading" data-reveal>
       <p class="eyebrow">Katalog Vapesmart</p>
-      <h1>Pilih Produk Favoritmu</h1>
-      <p>Tambahkan produk ke keranjang. Rincian pesanan dapat diperiksa sebelum dikirim ke WhatsApp.</p>
+      <h1>Liquid Favoritmu</h1>
+      <p>Pilih tipe dan kadar nikotin. Harga mengikuti katalog yang dikonfirmasi untuk penjualan saat ini.</p>
     </header>
 
     <div class="shop-toolbar">
-      <span>Produk unggulan</span>
+      <span id="catalogCount" aria-live="polite">Memuat katalog liquid...</span>
       <a class="text-link" href="cart.html">Lihat Keranjang <span>&#8594;</span></a>
     </div>
 
-    <div class="product-grid shop-product-grid">
-      <article class="product-card" data-reveal>
-        <em>Best Seller</em>
-        <div class="product-image lime"><div class="pod-device"></div></div>
-        <div class="product-info">
-          <small>VAPORESSO</small>
-          <h3>XROS 4 Pod Kit</h3>
-          <div><strong>Rp489.000</strong><button class="plus" type="button" data-add-to-cart="xros-4" aria-label="Tambah XROS 4 Pod Kit ke keranjang">+</button></div>
-        </div>
-      </article>
-      <article class="product-card" data-reveal>
-        <em class="dark">New</em>
-        <div class="product-image purple"><div class="box-device"></div></div>
-        <div class="product-info">
-          <small>GEEKVAPE</small>
-          <h3>Aegis Legend 3</h3>
-          <div><strong>Rp899.000</strong><button class="plus" type="button" data-add-to-cart="aegis-legend-3" aria-label="Tambah Aegis Legend 3 ke keranjang">+</button></div>
-        </div>
-      </article>
-      <article class="product-card" data-reveal>
-        <div class="product-image orange"><div class="liquid-bottle"><b>VS</b><small>HYPE</small></div></div>
-        <div class="product-info">
-          <small>VAPESMART LAB</small>
-          <h3>Hype Liquid 60ml</h3>
-          <div><strong>Rp149.000</strong><button class="plus" type="button" data-add-to-cart="hype-liquid-60" aria-label="Tambah Hype Liquid 60ml ke keranjang">+</button></div>
-        </div>
-      </article>
+    <div class="shop-catalog-controls">
+      <label class="catalog-search">
+        <span>Cari liquid</span>
+        <input id="catalogSearch" type="search" autocomplete="off" placeholder="Cari nama, brand, atau rasa">
+      </label>
+      <label class="catalog-type-filter">
+        <span>Tipe nikotin</span>
+        <select id="catalogType">
+          <option value="all">Semua tipe</option>
+          <option value="Freebase">Freebase</option>
+          <option value="Salt Nic">Salt Nic</option>
+        </select>
+      </label>
     </div>
+
+    <div class="product-grid shop-product-grid" id="catalogGrid"></div>
+    <nav class="catalog-pagination" id="catalogPagination" aria-label="Halaman katalog"></nav>
     <p class="cart-status" id="cartStatus" role="status" aria-live="polite"></p>
   </main>
 
@@ -107,6 +96,7 @@
       </div>
     </div>
   </footer>
+  <script src="catalog-data.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

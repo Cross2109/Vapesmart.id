@@ -43,7 +43,7 @@
     </div>
   </header>
 
-  <nav class="mobile-nav" id="mobileNav">
+  <nav class="mobile-nav" id="mobileNav" aria-label="Navigasi mobile">
     <a href="index.html#home">Beranda</a>
     <a href="shop.html">Belanja</a>
     <a href="index.html#products">Produk</a>
@@ -72,11 +72,11 @@
         <h2>Informasi Pemesan</h2>
         <label class="form-field">
           <span>Nama lengkap</span>
-          <input name="name" type="text" autocomplete="name" maxlength="80" required>
+          <input name="name" type="text" autocomplete="name" maxlength="80" pattern=".*\S.*" title="Nama tidak boleh hanya berisi spasi." required>
         </label>
         <label class="form-field">
           <span>Nomor WhatsApp</span>
-          <input name="phone" type="tel" autocomplete="tel" inputmode="tel" minlength="8" maxlength="20" placeholder="Contoh: 081234567890" required>
+          <input name="phone" type="tel" autocomplete="tel" inputmode="tel" minlength="8" maxlength="20" title="Masukkan nomor WhatsApp yang valid, contoh 081234567890." placeholder="Contoh: 081234567890" required>
         </label>
         <label class="form-field">
           <span>Metode penerimaan</span>
@@ -125,6 +125,7 @@
       </div>
     </div>
   </footer>
+  <script src="catalog-data.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
