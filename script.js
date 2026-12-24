@@ -821,6 +821,51 @@ document.querySelectorAll(".heart").forEach((button) => {
   });
 });
 
+document.querySelectorAll("[data-coil-slider]").forEach((slider) => {
+  const slides = Array.from(slider.querySelectorAll("[data-coil-slide]"));
+  const previousButton = slider.querySelector(".coil-gallery-prev");
+  const nextButton = slider.querySelector(".coil-gallery-next");
+  let activeIndex = slides.findIndex((slide) => slide.classList.contains("is-active"));
+
+  function showCoilSlide(index) {
+    activeIndex = (index + slides.length) % slides.length;
+    slides.forEach((slide, slideIndex) => {
+      const isActive = slideIndex === activeIndex;
+      slide.classList.toggle("is-active", isActive);
+      slide.hidden = !isActive;
+      slide.setAttribute("aria-hidden", String(!isActive));
+      slide.setAttribute("aria-label", `${slideIndex + 1} dari ${slides.length}`);
+    });
+  }
+
+  previousButton.addEventListener("click", () => showCoilSlide(activeIndex - 1));
+  nextButton.addEventListener("click", () => showCoilSlide(activeIndex + 1));
+  slider.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      showCoilSlide(activeIndex - 1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      showCoilSlide(activeIndex + 1);
+    }
+  });
+  showCoilSlide(activeIndex < 0 ? 0 : activeIndex);
+  window.setInterval(() => {
+    const sliderBounds = slider.getBoundingClientRect();
+    const isInViewport = sliderBounds.bottom > 0 && sliderBounds.top < window.innerHeight;
+    if (
+      document.hidden ||
+      document.body.classList.contains("age-locked") ||
+      slider.matches(":hover") ||
+      slider.contains(document.activeElement) ||
+      !isInViewport
+    ) {
+      return;
+    }
+    showCoilSlide(activeIndex + 1);
+  }, 5000);
+});
+
 const promoSlider = document.querySelector(".promo-slider");
 
 if (promoSlider) {

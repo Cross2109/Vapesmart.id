@@ -599,8 +599,71 @@ body.dark-mode .promo-slider-controls>button {
   height:270px;
   margin:8px;
   border-radius:13px;
+  overflow:hidden;
   display:grid;
   place-items:center
+}
+.coil-prebuilt-image {
+  height:270px;
+  background:radial-gradient(ellipse at 50% 45%,#485248,#1e241f 70%)
+}
+.coil-prebuilt-image img {
+  display:block;
+  min-width:0;
+  min-height:0;
+  width:100%;
+  height:100%;
+  max-width:100%;
+  max-height:100%;
+  object-fit:cover
+}
+.coil-prebuilt-gallery {
+  position:relative;
+  display:block;
+  padding:0;
+  overflow:hidden
+}
+.coil-prebuilt-slide {
+  position:absolute;
+  inset:0;
+  display:grid;
+  width:100%;
+  height:100%;
+  place-items:center
+}
+.coil-prebuilt-slide[hidden] {
+  display:none
+}
+.coil-prebuilt-slide img {
+  object-position:center
+}
+.coil-gallery-control {
+  position:absolute;
+  top:50%;
+  z-index:2;
+  display:grid;
+  width:34px;
+  height:34px;
+  place-items:center;
+  border:1px solid rgba(255,255,255,.25);
+  border-radius:50%;
+  background:rgba(16,20,16,.72);
+  color:#fff;
+  cursor:pointer;
+  transform:translateY(-50%)
+}
+.coil-gallery-control:hover {
+  background:rgba(16,20,16,.94)
+}
+.coil-gallery-prev {
+  left:9px
+}
+.coil-gallery-next {
+  right:9px
+}
+.coil-gallery-control:focus-visible {
+  outline:2px solid var(--lime);
+  outline-offset:3px
 }
 .lime {
   background:linear-gradient(145deg,#eef5dc,#e2edc7)
@@ -696,6 +759,12 @@ body.dark-mode .promo-slider-controls>button {
   font-family:"Manrope";
   font-size:16px;
   margin:5px 0 16px
+}
+.featured-product-note {
+  margin:0;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5
 }
 .product-info>div {
   display:flex;
@@ -1586,12 +1655,6 @@ body.dark-mode {
 .product-card {
   transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease
 }
-.product-image {
-  transition:transform .4s cubic-bezier(.2,.7,.25,1)
-}
-.product-card:hover .product-image {
-  transform:scale(1.025)
-}
 .store-card-map .map-grid {
   transition:transform .8s cubic-bezier(.2,.7,.25,1)
 }
@@ -1935,10 +1998,18 @@ body.dark-mode .button.dark {
     font-size:36px
   }
   .products .product-grid {
+    grid-template-columns:repeat(6,minmax(0,1fr));
     gap:15px
   }
   .products .product-card {
+    grid-column:span 2;
     border-radius:15px
+  }
+  .products .product-card:nth-child(4) {
+    grid-column:2/span 2
+  }
+  .products .product-card:nth-child(5) {
+    grid-column:4/span 2
   }
   .products .product-image {
     height:230px;
@@ -2278,22 +2349,6 @@ body.motion-ready .product-card:nth-child(3),body.motion-ready .store-card:nth-c
 .age-gate[open] .age-card {
   animation:card-arrive .55s cubic-bezier(.2,.7,.25,1) both
 }
-.promo-slide-image-only {
-  position:relative
-}
-.promo-slide-image-only:after {
-  content:"";
-  position:absolute;
-  inset:0;
-  pointer-events:none;
-  background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.2) 48%,transparent 61%);
-  transform:translateX(-110%);
-  opacity:0
-}
-.promo-slide-image-only.is-active:after {
-  opacity:1;
-  animation:promo-sheen 1.1s ease-out .25s both
-}
 .promo-slide-image {
   transform:scale(1.015);
   transform-origin:center;
@@ -2318,19 +2373,6 @@ body.motion-ready .product-card:nth-child(3),body.motion-ready .store-card:nth-c
 }
 .promo-slide-dots button:hover {
   transform:scale(1.15)
-}
-.product-card:after {
-  content:"";
-  position:absolute;
-  z-index:2;
-  inset:0;
-  pointer-events:none;
-  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.32) 50%,transparent 65%);
-  transform:translateX(-130%);
-  transition:transform .75s cubic-bezier(.2,.7,.25,1)
-}
-.product-card:hover:after {
-  transform:translateX(130%)
 }
 .product-card:nth-child(1) .pod-device {
   animation:device-float 6s ease-in-out infinite
@@ -2393,14 +2435,6 @@ body.motion-ready .terms-section:nth-child(3) {
   to {
     opacity:1;
     transform:translateY(0) scale(1)
-  }
-}
-@keyframes promo-sheen {
-  from {
-    transform:translateX(-110%)
-  }
-  to {
-    transform:translateX(110%)
   }
 }
 @keyframes promo-pan {
@@ -2940,6 +2974,13 @@ body.dark-mode .location-status a {
 @media(max-width:640px) {
   .shop-page,.cart-page,.checkout-page {
     padding:42px 16px 56px
+  }
+  .products .product-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .coil-prebuilt-image {
+    aspect-ratio:1/1;
+    height:auto
   }
   .shop-heading,.flow-heading {
     margin-bottom:26px
