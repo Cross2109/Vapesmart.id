@@ -1,6 +1,8 @@
 const ageGate = document.getElementById("ageGate");
 const ageYes = document.getElementById("ageYes");
 const ageNo = document.getElementById("ageNo");
+const ageDeniedMessage = document.getElementById("ageDeniedMessage");
+const ageExit = document.getElementById("ageExit");
 
 if (ageGate && ageYes && ageNo) {
   const ageConfirmed = sessionStorage.getItem("vapesmart-age-confirmed") === "true";
@@ -30,7 +32,18 @@ if (ageGate && ageYes && ageNo) {
   });
 
   ageNo.addEventListener("click", () => {
-    window.location.replace("about:blank");
+    ageYes.hidden = true;
+    ageNo.hidden = true;
+    ageDeniedMessage.hidden = false;
+    ageExit.hidden = false;
+    ageExit.focus();
+  });
+
+  ageExit.addEventListener("click", () => {
+    window.close();
+    if (!window.closed) {
+      ageDeniedMessage.textContent = "Browser tidak mengizinkan tab ditutup otomatis. Silakan tutup tab ini untuk keluar.";
+    }
   });
 }
 
@@ -786,9 +799,55 @@ if (menuButton && mobileNav) {
 }
 
 const header = document.querySelector(".header");
+const sectionNavLinks = Array.from(
+  document.querySelectorAll('.desktop-nav a[href^="#"], .mobile-nav a[href^="#"]'),
+);
+const sectionNavLinksById = new Map();
+
+sectionNavLinks.forEach((link) => {
+  const sectionId = link.hash.slice(1);
+  if (document.getElementById(sectionId)) {
+    if (!sectionNavLinksById.has(sectionId)) {
+      sectionNavLinksById.set(sectionId, []);
+    }
+    sectionNavLinksById.get(sectionId).push(link);
+  }
+});
+
+function updateActiveSectionLink() {
+  const sectionIds = Array.from(sectionNavLinksById.keys());
+  if (sectionIds.length === 0) {
+    return;
+  }
+
+  const activationOffset = header.offsetHeight + 20;
+  const visibleSection = sectionIds
+    .map((sectionId) => document.getElementById(sectionId))
+    .filter((section) => section.getBoundingClientRect().top <= activationOffset)
+    .pop();
+  const atPageEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+  const activeSectionId = atPageEnd
+    ? sectionIds[sectionIds.length - 1]
+    : visibleSection
+      ? visibleSection.id
+      : sectionIds[0];
+
+  sectionNavLinksById.forEach((links, sectionId) => {
+    links.forEach((link) => {
+      const isActive = sectionId === activeSectionId;
+      link.classList.toggle("active", isActive);
+      if (isActive) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  });
+}
 
 function updateHeaderScrollState() {
   header.classList.toggle("is-scrolled", window.scrollY > 8);
+  updateActiveSectionLink();
 }
 
 window.addEventListener("scroll", updateHeaderScrollState, { passive: true });
@@ -850,20 +909,22 @@ document.querySelectorAll("[data-coil-slider]").forEach((slider) => {
     }
   });
   showCoilSlide(activeIndex < 0 ? 0 : activeIndex);
-  window.setInterval(() => {
-    const sliderBounds = slider.getBoundingClientRect();
-    const isInViewport = sliderBounds.bottom > 0 && sliderBounds.top < window.innerHeight;
-    if (
-      document.hidden ||
-      document.body.classList.contains("age-locked") ||
-      slider.matches(":hover") ||
-      slider.contains(document.activeElement) ||
-      !isInViewport
-    ) {
-      return;
-    }
-    showCoilSlide(activeIndex + 1);
-  }, 5000);
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    window.setInterval(() => {
+      const sliderBounds = slider.getBoundingClientRect();
+      const isInViewport = sliderBounds.bottom > 0 && sliderBounds.top < window.innerHeight;
+      if (
+        document.hidden ||
+        document.body.classList.contains("age-locked") ||
+        slider.matches(":hover") ||
+        slider.contains(document.activeElement) ||
+        !isInViewport
+      ) {
+        return;
+      }
+      showCoilSlide(activeIndex + 1);
+    }, 5000);
+  }
 });
 
 const promoSlider = document.querySelector(".promo-slider");
